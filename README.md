@@ -251,3 +251,4 @@ Third-party files keep their original license (see [licenses/dependencies](licen
 - `tgi_anymal/src/tgi_anymal/assets/anymal_d_kinematics_col.xml` is the ANYmal-D model from [anymal_d_simple_description](https://github.com/ANYbotics/anymal_d_simple_description) with the meshes removed and collision spheres added, BSD-3-Clause.
 
 The ANYmal-D robot model and its ANYdrive actuator network are not part of this repository; Isaac Lab downloads them from its asset server.
+# terrain-grounded-imagination-alex
