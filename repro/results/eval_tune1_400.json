@@ -1,0 +1,407 @@
+{
+ "overall": {
+  "episodes": 94,
+  "success": 0.22340425531914893,
+  "survived": 0.22340425531914893,
+  "mean_peak_force": 1087.895436388381,
+  "hard_impact_share": 1.0,
+  "vel_err": 0.3012209558423529,
+  "mean_dist": 2.0500994835128177
+ },
+ "by_family": {
+  "flat": {
+   "episodes": 8,
+   "success": 0.875,
+   "survived": 0.875,
+   "mean_peak_force": 996.0682678222656,
+   "vel_err": 0.09963353164494038
+  },
+  "stairs": {
+   "episodes": 12,
+   "success": 0.08333333333333333,
+   "survived": 0.16666666666666666,
+   "mean_peak_force": 1238.7403208414714,
+   "vel_err": 0.4310500460366408
+  },
+  "stairs_inv": {
+   "episodes": 11,
+   "success": 0.18181818181818182,
+   "survived": 0.18181818181818182,
+   "mean_peak_force": 1168.630421031605,
+   "vel_err": 0.30479135702956806
+  },
+  "stones": {
+   "episodes": 8,
+   "success": 0.375,
+   "survived": 0.25,
+   "mean_peak_force": 1060.890365600586,
+   "vel_err": 0.19327017292380333
+  },
+  "gaps": {
+   "episodes": 16,
+   "success": 0.0,
+   "survived": 0.0625,
+   "mean_peak_force": 1133.8350563049316,
+   "vel_err": 0.3207240058109164
+  },
+  "pit": {
+   "episodes": 10,
+   "success": 0.2,
+   "survived": 0.2,
+   "mean_peak_force": 960.6766052246094,
+   "vel_err": 0.24865234941244124
+  },
+  "rough": {
+   "episodes": 17,
+   "success": 0.11764705882352941,
+   "survived": 0.058823529411764705,
+   "mean_peak_force": 1055.1290965360754,
+   "vel_err": 0.37379828095436096
+  },
+  "blocks": {
+   "episodes": 12,
+   "success": 0.3333333333333333,
+   "survived": 0.3333333333333333,
+   "mean_peak_force": 1033.4468231201172,
+   "vel_err": 0.2894630307952563
+  }
+ },
+ "by_tile": {
+  "flat/L0": {
+   "episodes": 2,
+   "success": 1.0,
+   "survived": 1.0,
+   "dist": 5.239538073539734,
+   "commanded": 5.74400782585144,
+   "mean_peak_force": 1089.1541748046875,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.08272630348801613
+  },
+  "stairs/L0": {
+   "episodes": 3,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.4135511815547943,
+   "commanded": 5.984490499893824,
+   "mean_peak_force": 1505.2364095052083,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.4886664350827535
+  },
+  "stairs_inv/L0": {
+   "episodes": 2,
+   "success": 0.5,
+   "survived": 0.5,
+   "dist": 2.864516258239746,
+   "commanded": 5.1238854885101315,
+   "mean_peak_force": 1298.9058837890625,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.2026050090789795
+  },
+  "stones/L0": {
+   "episodes": 2,
+   "success": 0.5,
+   "survived": 0.5,
+   "dist": 3.436626136302948,
+   "commanded": 4.871607766151428,
+   "mean_peak_force": 1158.4541625976562,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.16429633647203445
+  },
+  "gaps/L0": {
+   "episodes": 5,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.6135013937950133,
+   "commanded": 5.3517324383258815,
+   "mean_peak_force": 982.3304931640625,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.328581765294075
+  },
+  "pit/L0": {
+   "episodes": 3,
+   "success": 0.3333333333333333,
+   "survived": 0.3333333333333333,
+   "dist": 3.358490983645121,
+   "commanded": 6.201105098724365,
+   "mean_peak_force": 913.4369099934896,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.1900367041428884
+  },
+  "rough/L0": {
+   "episodes": 3,
+   "success": 0.3333333333333333,
+   "survived": 0.0,
+   "dist": 1.9863818784554799,
+   "commanded": 4.5509491650263465,
+   "mean_peak_force": 1077.7690022786458,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.29787176350752514
+  },
+  "blocks/L0": {
+   "episodes": 3,
+   "success": 0.3333333333333333,
+   "survived": 0.3333333333333333,
+   "dist": 2.203620195388794,
+   "commanded": 4.337927870353063,
+   "mean_peak_force": 1137.6241861979167,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.21081926176945368
+  },
+  "flat/L1": {
+   "episodes": 2,
+   "success": 1.0,
+   "survived": 1.0,
+   "dist": 3.443285346031189,
+   "commanded": 3.9363980293273926,
+   "mean_peak_force": 890.8058776855469,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.07732274010777473
+  },
+  "stairs/L1": {
+   "episodes": 3,
+   "success": 0.0,
+   "survived": 0.3333333333333333,
+   "dist": 1.241409957408905,
+   "commanded": 5.077982551256816,
+   "mean_peak_force": 982.82421875,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.45479415853818256
+  },
+  "stairs_inv/L1": {
+   "episodes": 3,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 2.341295520464579,
+   "commanded": 6.173171426852544,
+   "mean_peak_force": 1210.948954264323,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.378383403023084
+  },
+  "stones/L1": {
+   "episodes": 2,
+   "success": 1.0,
+   "survived": 0.5,
+   "dist": 4.730875492095947,
+   "commanded": 5.950710637569427,
+   "mean_peak_force": 1182.5184020996094,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.12837516516447067
+  },
+  "gaps/L1": {
+   "episodes": 4,
+   "success": 0.0,
+   "survived": 0.25,
+   "dist": 1.6989190578460693,
+   "commanded": 5.524996547102928,
+   "mean_peak_force": 1160.192153930664,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.2802804708480835
+  },
+  "pit/L1": {
+   "episodes": 3,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.7636739412943523,
+   "commanded": 5.240630281766255,
+   "mean_peak_force": 886.0737711588541,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.3244497279326121
+  },
+  "rough/L1": {
+   "episodes": 3,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.9946654637654622,
+   "commanded": 4.9997544685999555,
+   "mean_peak_force": 995.8423055013021,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.2727187027533849
+  },
+  "blocks/L1": {
+   "episodes": 2,
+   "success": 1.0,
+   "survived": 1.0,
+   "dist": 3.818291664123535,
+   "commanded": 4.37197732925415,
+   "mean_peak_force": 993.6480407714844,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.0960058756172657
+  },
+  "flat/L2": {
+   "episodes": 2,
+   "success": 0.5,
+   "survived": 0.5,
+   "dist": 3.1083266735076904,
+   "commanded": 4.8692876398563385,
+   "mean_peak_force": 1123.6705322265625,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.15701400488615036
+  },
+  "stairs/L2": {
+   "episodes": 2,
+   "success": 0.5,
+   "survived": 0.5,
+   "dist": 2.0866012573242188,
+   "commanded": 4.71794225513935,
+   "mean_peak_force": 1164.850830078125,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.2600317522883415
+  },
+  "stairs_inv/L2": {
+   "episodes": 2,
+   "success": 0.5,
+   "survived": 0.5,
+   "dist": 2.374914586544037,
+   "commanded": 3.600810343027115,
+   "mean_peak_force": 1311.7615356445312,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.2775924429297447
+  },
+  "stones/L2": {
+   "episodes": 2,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 2.4548938274383545,
+   "commanded": 4.67314886033535,
+   "mean_peak_force": 953.1209106445312,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.27355746179819107
+  },
+  "gaps/L2": {
+   "episodes": 3,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.2631466190020244,
+   "commanded": 4.418757507006327,
+   "mean_peak_force": 1324.1064860026042,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.318641722202301
+  },
+  "pit/L2": {
+   "episodes": 2,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 2.4884045720100403,
+   "commanded": 5.450722526311875,
+   "mean_peak_force": 979.6867065429688,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.24811437726020813
+  },
+  "rough/L2": {
+   "episodes": 6,
+   "success": 0.0,
+   "survived": 0.16666666666666666,
+   "dist": 0.506647065281868,
+   "commanded": 4.686706938942273,
+   "mean_peak_force": 1077.3789571126301,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.40742630263169605
+  },
+  "blocks/L2": {
+   "episodes": 5,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.2566361546516418,
+   "commanded": 5.618974394321443,
+   "mean_peak_force": 965.6517944335938,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.3751707494258881
+  },
+  "flat/L3": {
+   "episodes": 2,
+   "success": 1.0,
+   "survived": 1.0,
+   "dist": 3.269735097885132,
+   "commanded": 3.7714834213256836,
+   "mean_peak_force": 880.6424865722656,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.08147107809782028
+  },
+  "stairs/L3": {
+   "episodes": 4,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.152132898569107,
+   "commanded": 4.880942383259535,
+   "mean_peak_force": 1267.7500762939453,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.4555388167500496
+  },
+  "stairs_inv/L3": {
+   "episodes": 4,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.670087605714798,
+   "commanded": 5.328643532991409,
+   "mean_peak_force": 1000.188232421875,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.31428995355963707
+  },
+  "stones/L3": {
+   "episodes": 2,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.7756133079528809,
+   "commanded": 3.7886218345165252,
+   "mean_peak_force": 949.4679870605469,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.20685172826051712
+  },
+  "gaps/L3": {
+   "episodes": 4,
+   "success": 0.0,
+   "survived": 0.0,
+   "dist": 1.2973078489303589,
+   "commanded": 4.834034351706505,
+   "mean_peak_force": 1154.1550903320312,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.35290705412626266
+  },
+  "pit/L3": {
+   "episodes": 2,
+   "success": 0.5,
+   "survived": 0.5,
+   "dist": 3.5751391649246216,
+   "commanded": 4.839246287345887,
+   "mean_peak_force": 1124.4302978515625,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.2234177216887474
+  },
+  "rough/L3": {
+   "episodes": 5,
+   "success": 0.2,
+   "survived": 0.0,
+   "dist": 0.997369396686554,
+   "commanded": 4.991173936367035,
+   "mean_peak_force": 1050.4173950195313,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.439648312330246
+  },
+  "blocks/L3": {
+   "episodes": 2,
+   "success": 0.5,
+   "survived": 0.5,
+   "dist": 2.512957274913788,
+   "commanded": 5.994476931095123,
+   "mean_peak_force": 1086.4671325683594,
+   "hard_impact_share": 1.0,
+   "vel_err": 0.3866165429353714
+  }
+ },
+ "name": "tune1_400.pt",
+ "args": {
+  "ckpt": "repro/results/tune1_400.pt",
+  "demo": false,
+  "num_envs": 32,
+  "episodes": 2,
+  "seconds": 8.0,
+  "speed": 0.5,
+  "rows": 4,
+  "cols": 8,
+  "threads": 8,
+  "phys_hz": 250.0,
+  "res": 0.025,
+  "out": "repro/results/eval_tune1_400.json",
+  "video": null
+ }
+}
