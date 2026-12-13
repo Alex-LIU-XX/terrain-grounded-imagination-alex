@@ -33,3 +33,6 @@ repro/vla_data/
 repro/vla_logs/
 # rendered clips (dataset previews, closed-loop rollouts)
 repro/videos/
+
+# --- agent skills: its own git repository (docs/agent_skill/.git) ---
+docs/agent_skill/
