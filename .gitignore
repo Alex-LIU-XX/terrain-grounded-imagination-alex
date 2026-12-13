@@ -25,3 +25,11 @@ tgi_g1_3d/src/tgi_g1_3d/assets/g1_newton.usd
 
 # the pretrained FPM policy shipped with fpm
 !fpm/demo/*.pt
+
+# --- VLA data collection / training artifacts (never commit these) ---
+# raw episode shards (npz, GBs) and the packaged LeRobot dataset
+repro/vla_data/
+# training runs: checkpoints (~5-7 GB each), full-state dirs (~20 GB), logs
+repro/vla_logs/
+# rendered clips (dataset previews, closed-loop rollouts)
+repro/videos/
