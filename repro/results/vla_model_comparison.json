@@ -1,0 +1,20 @@
+{
+  "pi05": {
+    "steps": 5000,
+    "final_loss": 0.11312433000000001,
+    "model_l1": 0.17915240153670312,
+    "hold_baseline_l1": 0.20625978112220764,
+    "zero_baseline_l1": 0.2472056344151497,
+    "improvement_over_hold": 0.13142348662458614,
+    "first_step_l1": 0.16891494682058691
+  },
+  "qwengr00t": {
+    "steps": 5000,
+    "final_loss": 0.13912371999999998,
+    "model_l1": 0.16338837277144194,
+    "hold_baseline_l1": 0.20625978112220764,
+    "zero_baseline_l1": 0.2472056344151497,
+    "improvement_over_hold": 0.20785151674996039,
+    "first_step_l1": 0.16014538761228322
+  }
+}
