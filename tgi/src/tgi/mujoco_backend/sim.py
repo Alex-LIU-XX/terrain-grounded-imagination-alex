@@ -28,11 +28,9 @@ from tgi.mdp.interface import DEFAULT_POSE, ACTION_SCALE
 
 from .terrain import TerrainBank
 
-ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tgi", "src", "tgi",
-                      "assets", "unitree_g1")
+ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "unitree_g1")
 SCENE = os.path.join(ASSETS, "g1_29dof.xml")  # Unitree's G1 with mesh colliders (the model sim2sim uses)
-GAINS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tgi", "src", "tgi",
-                     "deploy", "g1_gains.json")
+GAINS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "deploy", "g1_gains.json")
 
 
 def build_model(bank: TerrainBank) -> mujoco.MjModel:

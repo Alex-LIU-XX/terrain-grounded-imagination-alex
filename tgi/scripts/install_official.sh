@@ -1,7 +1,7 @@
 #!/bin/bash
 # Install the official TGI training stack on a Linux + RTX GPU machine (no Isaac Sim docker image needed).
 #
-#   bash repro/isaac/install_official.sh [/path/to/venv]
+#   bash tgi/scripts/install_official.sh [/path/to/venv]
 #
 # Produces: Python 3.12 venv with torch 2.11.0+cu130, Isaac Sim 6.1.0.0, Isaac Lab 3.0.0, Newton 1.6.1, warplang 1.17.0.
 # Verified on: Ubuntu 22.04, driver 595.104.02, RTX 4090 46 GB.

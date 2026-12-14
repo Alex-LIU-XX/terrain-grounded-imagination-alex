@@ -19,7 +19,7 @@ the proprioceptive state, the applied joint targets as the action, the language 
 and the two camera frames (nearest past frame for each camera).
 
 Usage:
-  python repro/npz_to_lerobot.py --src repro/vla_data/runA --out repro/vla_data/lerobot \
+  python tgi/scripts/npz_to_lerobot.py --src artifacts/vla_data/runA --out artifacts/vla_data/lerobot \
       --name tgi_g1_13terrain --sample_hz 10
 """
 

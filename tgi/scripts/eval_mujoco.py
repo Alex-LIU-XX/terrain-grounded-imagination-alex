@@ -4,8 +4,8 @@ Closed loop with the repository's MDP, perception and policy; fixed terrain tile
 courses.  Reports, per terrain type and level: episodes, success share (upright and at least 70 % of the commanded
 distance), survival, distance, mean peak sole force and the share of episodes with a sole force above 450 N.
 
-    python repro/eval_mujoco.py --demo --num_envs 64
-    python repro/eval_mujoco.py --ckpt repro/logs/run/ckpt_002000.pt --num_envs 64
+    python tgi/scripts/eval_mujoco.py --demo --num_envs 64
+    python tgi/scripts/eval_mujoco.py --ckpt artifacts/logs/run/ckpt_002000.pt --num_envs 64
 """
 
 from __future__ import annotations
@@ -19,10 +19,10 @@ import time
 import numpy as np
 import torch
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 
-from repro.mujoco_backend.sim import MujocoLocoSim  # noqa: E402
+from tgi.mujoco_backend.sim import MujocoLocoSim  # noqa: E402
 from tgi.foot_pred import FootholdPredictor  # noqa: E402
 from tgi.mdp.mdp import RewardCfg, unflatten_state  # noqa: E402
 from tgi.policy_io import build_mdp, make_policy, perceive  # noqa: E402

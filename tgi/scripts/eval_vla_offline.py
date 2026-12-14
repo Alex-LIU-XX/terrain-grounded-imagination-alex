@@ -13,9 +13,9 @@ radians where useful):
   * per-joint L1 so weak joints are visible
 
 Usage:
-  python repro/eval_vla_offline.py \
+  python tgi/scripts/eval_vla_offline.py \
       --checkpoint <run>/checkpoints/steps_5000_pytorch_model.pt \
-      --data-root repro/vla_data/lerobot --dataset tgi_g1_locomotion --num-batches 20
+      --data-root artifacts/vla_data/lerobot --dataset tgi_g1_locomotion --num-batches 20
 """
 
 import argparse

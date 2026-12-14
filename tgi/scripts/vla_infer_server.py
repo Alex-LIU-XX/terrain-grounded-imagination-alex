@@ -2,7 +2,7 @@
 
 The trained VLA (pi0.5 or QwenGR00T) cannot be loaded inside the Isaac Lab process: the two
 venvs pin different torch (2.11 vs 2.6) and transformers (5.10 vs 4.57) versions.  This server
-keeps the policy in the StarVLA process; ``repro/rollout_vla.py`` drives the Isaac Lab sim in its
+keeps the policy in the StarVLA process; ``tgi/scripts/rollout_vla.py`` drives the Isaac Lab sim in its
 own process and talks to it over localhost.
 
 Protocol (both directions): 8-byte little-endian payload length, then a pickled dict.
@@ -11,10 +11,10 @@ Protocol (both directions): 8-byte little-endian payload length, then a pickled 
   response: {actions: np.float32[horizon, 29], ok: True}   # de-normalised joint targets [rad]
 
 Usage:
-  python repro/vla_infer_server.py \
+  python tgi/scripts/vla_infer_server.py \
       --config <starvla>/examples/simBenchmarks/TerrainGroundedImagination/train_files/qwengr00t_tgi_g1.yaml \
-      --checkpoint repro/vla_logs/qwengr00t_tgi_g1/<ts>/checkpoints/steps_5000_pytorch_model.pt \
-      --stats repro/vla_logs/qwengr00t_tgi_g1/<ts>/dataset_statistics.json \
+      --checkpoint artifacts/vla_logs/qwengr00t_tgi_g1/<ts>/checkpoints/steps_5000_pytorch_model.pt \
+      --stats artifacts/vla_logs/qwengr00t_tgi_g1/<ts>/dataset_statistics.json \
       --port 5601
 """
 

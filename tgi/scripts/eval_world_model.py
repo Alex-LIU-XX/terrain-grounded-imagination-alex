@@ -15,10 +15,10 @@ import sys
 import numpy as np
 import torch
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 
-from repro.mujoco_backend.sim import MujocoLocoSim  # noqa: E402
+from tgi.mujoco_backend.sim import MujocoLocoSim  # noqa: E402
 from tgi.constants import CONTACT_BODIES, SOLE_HALF  # noqa: E402
 from tgi.mdp.interface import XY_DRIFT, Z_DRIFT  # noqa: E402
 from tgi.mdp.mdp import RewardCfg, normalize_xi, unflatten_state  # noqa: E402

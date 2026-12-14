@@ -7,7 +7,7 @@ Reads the ``ep_*.npz`` shards written by ``collect_vla_data.py`` and writes
   * ``<src>/qa/ego_sequence.png``             - a frame sequence from one episode (both cameras)
   * ``<src>/qa/action_proprio.svg``           - action / proprio distributions
 
-Usage: python repro/inspect_vla_data.py --src repro/vla_data/main
+Usage: python tgi/scripts/inspect_vla_data.py --src artifacts/vla_data/main
 """
 
 import argparse

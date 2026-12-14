@@ -1,14 +1,14 @@
 """Compare the pi0.5 and QwenGR00T runs on the TGI G1 locomotion dataset.
 
 Reads the training logs and the offline-evaluation JSONs and writes
-  * ``repro/results/vla_model_comparison.png`` - loss curves + action-error bars
-  * ``repro/results/vla_model_comparison.json`` - the numbers in one place
+  * ``artifacts/results/vla_model_comparison.png`` - loss curves + action-error bars
+  * ``artifacts/results/vla_model_comparison.json`` - the numbers in one place
 
 Usage:
-  python repro/compare_vla_models.py \
+  python tgi/scripts/compare_vla_models.py \
       --pi05-log /tmp/train_5k.log /tmp/train_cont.log --pi05-offsets 0 2000 \
-      --pi05-eval repro/results/vla_offline_eval.json \
-      --gr00t-log /tmp/train_gr00t.log --gr00t-eval repro/results/vla_offline_eval_gr00t.json
+      --pi05-eval artifacts/results/vla_offline_eval.json \
+      --gr00t-log /tmp/train_gr00t.log --gr00t-eval artifacts/results/vla_offline_eval_gr00t.json
 """
 
 import argparse
@@ -51,7 +51,7 @@ def main():
     ap.add_argument("--gr00t-log", nargs="+", required=True)
     ap.add_argument("--gr00t-offsets", type=int, nargs="*", default=[])
     ap.add_argument("--gr00t-eval", required=True)
-    ap.add_argument("--out", default="repro/results/vla_model_comparison.png")
+    ap.add_argument("--out", default="artifacts/results/vla_model_comparison.png")
     args = ap.parse_args()
 
     s1, l1 = parse_logs(args.pi05_log, args.pi05_offsets)

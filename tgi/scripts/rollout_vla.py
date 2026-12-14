@@ -1,6 +1,6 @@
 """Closed-loop rollout of a trained VLA policy in Isaac Lab, recorded to video.
 
-The policy lives in another process (see ``repro/vla_infer_server.py``) because the StarVLA and
+The policy lives in another process (see ``tgi/scripts/vla_infer_server.py``) because the StarVLA and
 Isaac Lab venvs pin incompatible torch/transformers versions. This script:
 
   1. builds the same environment + cameras as ``collect_vla_data.py`` (1 env, chosen terrain column),
@@ -19,10 +19,10 @@ The control interface is deliberately configurable, because the interesting ques
   --mix-alpha A         hierarchical probe: A*VLA + (1-A)*teacher action
 
 Usage (inference server must already be listening):
-  OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python repro/rollout_vla.py \
+  OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python tgi/scripts/rollout_vla.py \
       --teacher tgi/logs/official/export_020000/model_20000.pt \
       --num-envs 4 --server-port 5601 --terrain-col 6 --pin-terrain \
-      --steps 300 --speed 0.5 --out repro/videos/rollout.mp4
+      --steps 300 --speed 0.5 --out artifacts/videos/rollout.mp4
 """
 
 import argparse
@@ -73,7 +73,7 @@ parser.add_argument("--teacher-control", action="store_true",
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
 sys.argv = [sys.argv[0]] + hydra_args
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(_REPO_ROOT, "fpm", "scripts"))
 simulation_app = AppLauncher(args_cli, enable_cameras=True).app
 

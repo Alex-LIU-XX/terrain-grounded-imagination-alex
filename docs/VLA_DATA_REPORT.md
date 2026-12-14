@@ -3,9 +3,9 @@
 > 目标：在已复现的 Terrain-Grounded Imagination（TGI）栈上，用**官方训练权重**推理采集带 RGB + 全量 state 的示教数据，
 > 打包成 VLA 数据集，并用 StarVLA 的 **pi0.5（PI05）** 跑通训练，验证"这套数据可以训 VLA"。
 >
-> 代码：`repro/collect_vla_data.py`、`repro/npz_to_lerobot.py`、`repro/inspect_vla_data.py`、
-> `repro/eval_vla_offline.py`、`repro/plot_vla_training.py`、`repro/run_vla_pipeline.sh`
-> 数据：`repro/vla_data/main/`（原始 npz）、`repro/vla_data/lerobot/tgi_g1_locomotion/`（LeRobot v3）
+> 代码：主程序 `tgi/scripts/collect_vla_data.py`、`tgi/scripts/eval_vla_offline.py`；工具 `tgi/scripts/npz_to_lerobot.py`、
+> `tgi/scripts/inspect_vla_data.py`、`tgi/scripts/plot_vla_training.py`；启动命令 `tgi/scripts/run_vla_pipeline.sh`
+> 数据：`artifacts/vla_data/main/`（原始 npz）、`artifacts/vla_data/lerobot/tgi_g1_locomotion/`（LeRobot v3）
 > StarVLA 侧：`/root/workspace/starvla/examples/simBenchmarks/TerrainGroundedImagination/train_files/`
 
 ---
@@ -24,7 +24,7 @@
 | 第二个模型（QwenGR00T） | ✅ Qwen3-VL-2B + GR00T flow-matching head，5000 步（38 分钟），loss 1.03 → **0.139** |
 | 离线评估（QwenGR00T） | ✅ 动作 L1 **0.163**，比"保持姿态"基线好 **20.8%**、比零动作好 **33.9%** |
 | 模型对比 | QwenGR00T 的动作精度优于 pi0.5（0.163 vs 0.179），且训练吞吐高 3 倍 |
-| 闭环推理视频 | ✅ 双视角 RGB + 指令叠加（`repro/videos/`）；两个 VLA 都在 ~1 s 内摔倒，教师稳定 6 s |
+| 闭环推理视频 | ✅ 双视角 RGB + 指令叠加（`artifacts/videos/`）；两个 VLA 都在 ~1 s 内摔倒，教师稳定 6 s |
 | 闭环失败归因 | ✅ **根因是 10 Hz 动作接口的反馈带宽不足**：把教师动作降到 10 Hz 重规划同样在 47 步内摔 |
 
 **一句话**：把 TGI 的策略当作"专家"，用它的闭环 rollout 生成了 13.4 万条 (双视角 RGB, 语言指令, 32 维本体) → 29 维 G1 关节目标的训练样本，
@@ -44,7 +44,7 @@ TGI 的论文/代码里没有现成的 VLA 数据集，但它的评估链路恰�
 
 ### 1.1 采集脚本做了什么
 
-`repro/collect_vla_data.py` 复用官方 `make_env_and_policy`（同 `validate_locomotion.py`），在 `env_cfg.scene` 注入两个相机，
+`tgi/scripts/collect_vla_data.py` 复用官方 `make_env_and_policy`（同 `validate_locomotion.py`），在 `env_cfg.scene` 注入两个相机，
 按 50 Hz 控制步记录，每 10 秒 episode 落盘一个 npz：
 
 | 字段 | 维度/内容 | 频率 |
@@ -109,18 +109,18 @@ TGI 的论文/代码里没有现成的 VLA 数据集，但它的评估链路恰�
 
 ### 2.3 数据质检
 
-`repro/inspect_vla_data.py` 产出：
+`tgi/scripts/inspect_vla_data.py` 产出：
 
-- `repro/vla_data/main/qa/summary.json`：统计汇总
-- `repro/vla_data/main/qa/ego_grid.png`：每个样本一帧 ego 视角（13 地形全覆盖，画面里地形结构、石块边缘、自身手臂/影子清晰）
-- `repro/vla_data/main/qa/ego_sequence.png`：单 episode 双相机时序
-- `repro/vla_data/main/qa/action_proprio.png`：动作分布与关节相关性
+- `artifacts/vla_data/main/qa/summary.json`：统计汇总
+- `artifacts/vla_data/main/qa/ego_grid.png`：每个样本一帧 ego 视角（13 地形全覆盖，画面里地形结构、石块边缘、自身手臂/影子清晰）
+- `artifacts/vla_data/main/qa/ego_sequence.png`：单 episode 双相机时序
+- `artifacts/vla_data/main/qa/action_proprio.png`：动作分布与关节相关性
 
 ---
 
 ## 3. LeRobot v3 数据集
 
-`repro/npz_to_lerobot.py` 把 npz 转成 StarVLA 原生读取的 LeRobot v3：
+`tgi/scripts/npz_to_lerobot.py` 把 npz 转成 StarVLA 原生读取的 LeRobot v3：
 
 ```
 tgi_g1_locomotion/
@@ -169,7 +169,7 @@ tokenizer `/mnt/shared/models/paligemma-3b-pt-224/tokenizer.model`。
 | 正式 | 2000 步后因磁盘写满中断，从 `steps_2000` 续训 3000 步到 **5000 步**；末段 loss **0.113**，grad norm 稳定在 1–3 |
 | 产物 | `steps_3000_pytorch_model.pt`（7.5 GB，续训段最终权重） |
 
-曲线：`repro/results/vla_training_400.png`（试跑）、`repro/results/vla_training_5k.png`（合计 5000 步；
+曲线：`artifacts/results/vla_training_400.png`（试跑）、`artifacts/results/vla_training_5k.png`（合计 5000 步；
 loss 2.5→0.15 在前 200 步完成，之后缓慢降到 0.113，尖峰来自 flow-matching 的高噪声样本）。
 
 > 踩坑记录：StarVLA 每 `save_interval` 会额外写一份 `steps_N_ds`（optimizer + 模型完整状态，约 20 GB），
@@ -180,7 +180,7 @@ loss 2.5→0.15 在前 200 步完成，之后缓慢降到 0.113，尖峰来自 f
 
 ## 6. 离线评估
 
-`repro/eval_vla_offline.py` 用最终 checkpoint（5000 步）在数据集上随机抽 20 个样本，
+`tgi/scripts/eval_vla_offline.py` 用最终 checkpoint（5000 步）在数据集上随机抽 20 个样本，
 让 pi0.5 从 (ego RGB, follow RGB, 32 维本体, 指令) 预测 16×29 的动作块，与 TGI 教师的下发关节目标比较
 （均在训练用的归一化动作空间，[-1,1]）：
 
@@ -201,8 +201,8 @@ loss 2.5→0.15 在前 200 步完成，之后缓慢降到 0.113，尖峰来自 f
 - 首步误差（0.169）与整块平均（0.179）接近，说明误差不随预测视界快速发散（`horizon_l1` 字段里 16 步曲线平缓），
   这对闭环执行是有利的。
 
-产物：`repro/results/vla_offline_eval.json`、`repro/results/vla_action_chunks.png`
-（5 个样本的 16 步动作块，pi0.5 与教师趋势一致）、`repro/results/vla_horizon_error.png`（误差沿视界变化）。
+产物：`artifacts/results/vla_offline_eval.json`、`artifacts/results/vla_action_chunks.png`
+（5 个样本的 16 步动作块，pi0.5 与教师趋势一致）、`artifacts/results/vla_horizon_error.png`（误差沿视界变化）。
 
 ---
 
@@ -257,8 +257,8 @@ GR00T 的预测几乎贴着教师曲线，而 pi0.5 的幅度有系统性偏差�
 无 padding 的 action 空间；pi0.5 的 action expert 是 32 维（29 真实 + 3 零 padding）且共享 Gemma 结构，
 对短视界、高维关节目标的拟合不如专用 DiT head。
 
-图：`repro/results/vla_model_comparison.png`（左：两条 loss 曲线；右：误差条形图）、
-`repro/results/vla_model_comparison.json`（数字汇总）、`repro/results/vla_training_gr00t.png`。
+图：`artifacts/results/vla_model_comparison.png`（左：两条 loss 曲线；右：误差条形图）、
+`artifacts/results/vla_model_comparison.json`（数字汇总）、`artifacts/results/vla_training_gr00t.png`。
 
 ---
 
@@ -267,7 +267,7 @@ GR00T 的预测几乎贴着教师曲线，而 pi0.5 的幅度有系统性偏差�
 离线 L1 只说明"预测得像教师"，不能说明策略能控制机器人。为此补了一条闭环推理链路：
 
 - **进程隔离**：StarVLA venv（torch 2.6 / transformers 4.57）与 Isaac Lab（torch 2.11 / 5.10）不兼容，
-  所以 VLA 跑在 `repro/vla_infer_server.py`（socket 服务），Isaac 跑在 `repro/rollout_vla.py`（客户端）。
+  所以 VLA 跑在 `tgi/scripts/vla_infer_server.py`（socket 服务），Isaac 跑在 `tgi/scripts/rollout_vla.py`（客户端）。
   每 5 个控制步（10 Hz）发 (ego JPEG, follow JPEG, 32 维 state, 指令)，收回 16×29 关节目标块。
 - **执行**：`env_action = (target - default_joint_pos) / 0.25`，取 chunk 第 0 步，10 Hz 重规划。
 - **录制**：ego（左上内嵌）+ follow（全幅）+ 文字（地形/指令/速度/推理延迟）→ ffmpeg 合成 mp4。
@@ -290,7 +290,7 @@ BC 的预测误差在 10 Hz 重规划下会累积成姿态漂移。这是"数据
 > Isaac Lab 在单 env 下该任务的异常（同一 checkpoint 在 26 env 的采集里 0 摔倒）。改成 `num_envs=4`
 > （env 0 用 VLA，其余 3 个用教师策略提供 batch 维度）后教师完全稳定，VLA 的结果才可信。
 
-视频（`repro/videos/`）：
+视频（`artifacts/videos/`）：
 
 | 文件 | 内容 |
 |---|---|
@@ -316,13 +316,13 @@ BC 的预测误差在 10 Hz 重规划下会累积成姿态漂移。这是"数据
 
 ```bash
 # 1) 启动 policy server（二选一）
-python repro/vla_infer_server.py --config <starvla>/examples/.../qwengr00t_tgi_g1.yaml \
+python tgi/scripts/vla_infer_server.py --config <starvla>/examples/.../qwengr00t_tgi_g1.yaml \
   --checkpoint <run>/checkpoints/steps_5000_pytorch_model.pt \
   --stats <run>/dataset_statistics.json --port 5603
 # 2) 另一个进程跑 Isaac 客户端并录制
-OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python repro/rollout_vla.py \
+OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python tgi/scripts/rollout_vla.py \
   --teacher tgi/logs/official/export_020000/model_20000.pt --num-envs 4 --server-port 5603 \
-  --terrain-col 12 --pin-terrain --steps 300 --speed 0.5 --out repro/videos/x.mp4 \
+  --terrain-col 12 --pin-terrain --steps 300 --speed 0.5 --out artifacts/videos/x.mp4 \
   --kit_args "--ext-folder=<isaac>/lib/python3.12/site-packages/isaacsim/extscache"
 ```
 
@@ -388,35 +388,35 @@ OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python repro/rollout_vla.py \
 
 ```bash
 # 1) 采集（26 env × 26000 步，约 30 分钟，产出 1600 episodes）
-bash repro/run_vla_pipeline.sh collect
+bash tgi/scripts/run_vla_pipeline.sh collect
 
 # 2) 转 LeRobot v3
-bash repro/run_vla_pipeline.sh convert
+bash tgi/scripts/run_vla_pipeline.sh convert
 
 # 3) 训练 —— pi0.5（5000 步，约 50 分钟；先 5k 再 cont 续训）
-TRAIN_YAML=pi05_tgi_g1_5k.yaml TRAIN_RUN_ID=pi05_tgi_g1_5k  bash repro/run_vla_pipeline.sh train
+TRAIN_YAML=pi05_tgi_g1_5k.yaml TRAIN_RUN_ID=pi05_tgi_g1_5k  bash tgi/scripts/run_vla_pipeline.sh train
 #   2000 步后若中断/写满，从 checkpoint 续训：
-TRAIN_YAML=pi05_tgi_g1_cont.yaml TRAIN_RUN_ID=pi05_tgi_g1_5k_cont bash repro/run_vla_pipeline.sh train
+TRAIN_YAML=pi05_tgi_g1_cont.yaml TRAIN_RUN_ID=pi05_tgi_g1_5k_cont bash tgi/scripts/run_vla_pipeline.sh train
 
 # 3b) 训练 —— QwenGR00T（5000 步，约 38 分钟，batch 4）
-TRAIN_YAML=qwengr00t_tgi_g1.yaml TRAIN_RUN_ID=qwengr00t_tgi_g1 bash repro/run_vla_pipeline.sh train
+TRAIN_YAML=qwengr00t_tgi_g1.yaml TRAIN_RUN_ID=qwengr00t_tgi_g1 bash tgi/scripts/run_vla_pipeline.sh train
 
 # 4) 质检 + 离线评估（两个模型）+ 曲线 + 对比图
-python repro/inspect_vla_data.py --src repro/vla_data/main
-/root/workspace/starvla/.venv-pi05/bin/python repro/eval_vla_offline.py \
-  --checkpoint repro/vla_logs/pi05_tgi_g1_5k_cont/<ts>/checkpoints/steps_3000_pytorch_model.pt \
-  --out repro/results/vla_offline_eval.json
-/root/workspace/starvla/.venv-pi05/bin/python repro/eval_vla_offline.py \
+python tgi/scripts/inspect_vla_data.py --src artifacts/vla_data/main
+/root/workspace/starvla/.venv-pi05/bin/python tgi/scripts/eval_vla_offline.py \
+  --checkpoint artifacts/vla_logs/pi05_tgi_g1_5k_cont/<ts>/checkpoints/steps_3000_pytorch_model.pt \
+  --out artifacts/results/vla_offline_eval.json
+/root/workspace/starvla/.venv-pi05/bin/python tgi/scripts/eval_vla_offline.py \
   --config examples/simBenchmarks/TerrainGroundedImagination/train_files/qwengr00t_tgi_g1.yaml \
-  --checkpoint repro/vla_logs/qwengr00t_tgi_g1/<ts>/checkpoints/steps_5000_pytorch_model.pt \
-  --out repro/results/vla_offline_eval_gr00t.json
-python repro/plot_vla_training.py --log /tmp/train_5k.log /tmp/train_cont.log --offsets 0 2000 \
-  --out repro/results/vla_training_5k.png
-python repro/plot_vla_training.py --log /tmp/train_gr00t.log --out repro/results/vla_training_gr00t.png
-python repro/compare_vla_models.py \
+  --checkpoint artifacts/vla_logs/qwengr00t_tgi_g1/<ts>/checkpoints/steps_5000_pytorch_model.pt \
+  --out artifacts/results/vla_offline_eval_gr00t.json
+python tgi/scripts/plot_vla_training.py --log /tmp/train_5k.log /tmp/train_cont.log --offsets 0 2000 \
+  --out artifacts/results/vla_training_5k.png
+python tgi/scripts/plot_vla_training.py --log /tmp/train_gr00t.log --out artifacts/results/vla_training_gr00t.png
+python tgi/scripts/compare_vla_models.py \
   --pi05-log /tmp/train_5k.log /tmp/train_cont.log --pi05-offsets 0 2000 \
-  --pi05-eval repro/results/vla_offline_eval.json \
-  --gr00t-log /tmp/train_gr00t.log --gr00t-eval repro/results/vla_offline_eval_gr00t.json
+  --pi05-eval artifacts/results/vla_offline_eval.json \
+  --gr00t-log /tmp/train_gr00t.log --gr00t-eval artifacts/results/vla_offline_eval_gr00t.json
 ```
 
 磁盘：完整产物约 16.2 GB——原始 npz 2.6 GB + LeRobot 数据集 2.0 GB + 两个模型的最终 checkpoint 11.6 GB

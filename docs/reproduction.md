@@ -96,7 +96,7 @@ ONNX 和 `deploy.json`；`tgi/scripts/sim2sim.py` 在纯 MuJoCo 中用 Unitree �
 
 真正需要解决的是：Python 3.12、NVIDIA 专有 wheel 索引、EULA、Vulkan、以及装到哪个文件系统。
 
-### 2.2 最终可用的安装配方（`repro/isaac/install_official.sh`）
+### 2.2 最终可用的安装配方（`tgi/scripts/install_official.sh`）
 
 ```bash
 # Python 3.12（Isaac Sim 6.1 的 wheel 是 cp312；系统只有 3.10）
@@ -162,7 +162,7 @@ cd tgi && OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python scripts/train.py \
 
 ### 3.1 导出
 
-`repro/scripts/export_demo.py`（等价于 `tgi/scripts/export.py` 的 demo 版本）：
+`tgi/scripts/export_demo.py`（等价于 `tgi/scripts/export.py` 的 demo 版本）：
 
 - `fpm/demo/model_10000.pt`（rsl-rl 3.x actor，201 维观测）→ `policy.onnx`；
 - `fpm/demo/foot_model_10002.pt`（TorchScript FPM）→ `foot_model.onnx`；
@@ -170,7 +170,7 @@ cd tgi && OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python scripts/train.py \
 
 校验：actor 输入 201 = `PROPRIO_DIM 99 + FOOTHOLD_SCAN_DIM 102`；FPM 输入 70 维、输出 4。
 
-### 3.2 课程结果（`repro/results/sim2sim_full.json`）
+### 3.2 课程结果（`artifacts/results/sim2sim_full.json`）
 
 每个课程 2 个随机种子 × 8 个速度指令（flat 为 16 个方向/速度组合），20 s；"crossed" 为越过课程的成功率。
 
@@ -192,7 +192,7 @@ cd tgi && OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python scripts/train.py \
 | noise:0.15/0.20 | 16 each | 56/88% | 56/75% | 0.19–0.21 |
 
 这与论文立场一致：**该 demo 是 PPO/FPM 基线**（`fpm/README` 的 pretrained policy），在平台/楼梯/坑/跌落这类
-连续地形上可靠，在 sparse stepping stones 的最难档和 0.4 m 深坑上失败。图：`repro/results/sim2sim_*.json`。
+连续地形上可靠，在 sparse stepping stones 的最难档和 0.4 m 深坑上失败。图：`artifacts/results/sim2sim_*.json`。
 
 > 说明：仓库 README 的 SOTA 数字来自 40k 迭代的 TGI 策略，本仓库的 demo 并不是它；demo 的结果用于验证
 > 「部署 → MuJoCo → 课程评估」这条链路，以及提供路径 B 的初始化/基线。
@@ -203,7 +203,7 @@ cd tgi && OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python scripts/train.py \
 
 ### 4.1 替换了什么、保留了什么
 
-`repro/mujoco_backend/sim.py::MujocoLocoSim` 与 `tgi.env.sim.IsaacLocoSim` 同接口；`repro/train_mujoco.py`
+`tgi/src/tgi/mujoco_backend/sim.py::MujocoLocoSim` 与 `tgi.env.sim.IsaacLocoSim` 同接口；`tgi/scripts/train_mujoco.py`
 在构造 `Trainer` 前把 `IsaacLocoSim` 替换掉。**仓库训练器、世界模型、策略、评论家、FPM、MDP、奖励、终止、
 SGS、梯度截断、冲击惩罚全部是原代码**。
 
@@ -237,7 +237,7 @@ SGS、梯度截断、冲击惩罚全部是原代码**。
 | 速度 | ~1.45 it/s（RTX PRO 6000） | ~1.0 it/s（仅世界模型）/ ~0.65 it/s（含策略更新），RTX 4090 |
 | 总仿真转场 | ~3.3e8 | ~1.3e5（主 run，含预训练） |
 
-### 4.3 世界模型拟合结果（`repro/logs/main/train_log.csv` 预训练，`repro/logs/tune1/train_log.csv` 微调）
+### 4.3 世界模型拟合结果（`artifacts/logs/main/train_log.csv` 预训练，`artifacts/logs/tune1/train_log.csv` 微调）
 
 - 世界模型 loss：5.38（it 25）→ 0.18（it 350）→ 0.10（微调后）；
 - 8 步归一化状态误差：9.77 → 0.24 → 0.15；
@@ -245,7 +245,7 @@ SGS、梯度截断、冲击惩罚全部是原代码**。
 - 接触力误差：128 N → ~80 N → 40–90 N（单脚净力约 170 N）；
 - `pg_event steps`（被截断的想象步占比）：0.2–0.3%（论文的 sparse 地形上更高）。
 
-### 4.4 多步预测与地形消融（`repro/eval_world_model.py`）
+### 4.4 多步预测与地形消融（`tgi/scripts/eval_world_model.py`）
 
 用 24 个环境采集 100 步未见转场，从随机起点自回归 16 步：
 
@@ -264,7 +264,7 @@ SGS、梯度截断、冲击惩罚全部是原代码**。
 **这是本次复现最直接的证据**：把地形特征置零后，13 步位置误差 ×6、姿态误差 ×5、接触准确率从 93% 掉到 33%，
 说明世界模型确实通过可微地形查表读取地形，而不是靠本体动力学外推。
 
-在策略微调之后（`repro/results/wm_eval_main.json`，第 1000 次 checkpoint），世界模型继续跟踪新策略的分布，
+在策略微调之后（`artifacts/results/wm_eval_main.json`，第 1000 次 checkpoint），世界模型继续跟踪新策略的分布，
 而且因为策略更保守、预测更容易，误差更小：
 
 | 预测步 | 位置 (m) | 姿态 (rad) | 接触准确率 | 力误差 (N) |
@@ -279,14 +279,14 @@ SGS、梯度截断、冲击惩罚全部是原代码**。
 | 9 | 0.040 | 0.034 | 0.96 | 164 |
 | 13 | 0.060 | 0.038 | 0.48 | 171 |
 
-图：`repro/results/wm_eval.png`。
+图：`artifacts/results/wm_eval.png`。
 
-### 4.5 策略微调与消融（`repro/eval_mujoco.py`）
+### 4.5 策略微调与消融（`tgi/scripts/eval_mujoco.py`）
 
 评估协议：32 个地形单元（4 难度 × 8 类）各 2 个 episode，固定朝向 +x、速度指令 0.5 m/s、8 s、无观测噪声；
 成功 = 不摔倒且至少走完 70% 指令距离；同时记录峰值脚力与速度跟踪误差。
 
-**demo 基线**（`repro/results/eval_demo_8s.json`，95 episodes）：成功率 22.1%，存活 25.3%，平均距离 2.12 m，
+**demo 基线**（`artifacts/results/eval_demo_8s.json`，95 episodes）：成功率 22.1%，存活 25.3%，平均距离 2.12 m，
 速度跟踪误差 0.323 m/s，峰值脚力 1129 N。分地形：
 
 | 地形 | episodes | 成功 | 存活 | 速度误差 | 峰值力 |
@@ -324,15 +324,15 @@ episode 缩短到 ~100 步。原因和修正在 §5.5 讨论。最终采用：`p
 
 ### 5.3 训练曲线
 
-- `repro/results/training_main.png`：第一次 run（论文默认策略设置）的 loss / 误差 / 接触准确率 / 想象回报。
+- `artifacts/results/training_main.png`：第一次 run（论文默认策略设置）的 loss / 误差 / 接触准确率 / 想象回报。
   世界模型在 250 次内收敛，随后默认策略步长使想象回报和仿真跟踪变差——这是 §4.5 "训练配方调整" 的证据。
-- `repro/results/training_tune.png`：微调阶段（250→1040 次）的同一组曲线。世界模型 loss 从 0.3 降到 0.10，
+- `artifacts/results/training_tune.png`：微调阶段（250→1040 次）的同一组曲线。世界模型 loss 从 0.3 降到 0.10，
   8 步误差 0.25→0.15，接触准确率稳定在 0.98；但仿真采集的速度误差从 0.25 升到 0.64 m/s（保守化），
   这是 §5.4 中成功率下降的直接原因。
-- `repro/results/forces_tune.png`：接触力误差（f_err 60–90 N、fz 50–65 N）与想象冲击 vs 仿真冲击的相关性
+- `artifacts/results/forces_tune.png`：接触力误差（f_err 60–90 N、fz 50–65 N）与想象冲击 vs 仿真冲击的相关性
   （两者同向变化，世界模型低估约 2 倍）。
-- `repro/results/wm_eval.png`：16 步多步预测，完整 vs 去掉地形。
-- `repro/results/policy_comparison.png`：demo / TGI / 去截断 / 去冲击惩罚的分地形成功率与速度误差。
+- `artifacts/results/wm_eval.png`：16 步多步预测，完整 vs 去掉地形。
+- `artifacts/results/policy_comparison.png`：demo / TGI / 去截断 / 去冲击惩罚的分地形成功率与速度误差。
 
 ### 5.4 策略：demo 基线 vs TGI 微调 vs 消融（自建 MuJoCo 课程）
 
@@ -349,9 +349,9 @@ episode 缩短到 ~100 步。原因和修正在 §5.5 讨论。最终采用：`p
 | 平均峰值脚力 (N) | 1129 | 611 | 685 | **581** |
 | 峰值脚力 >450 N 的 episode | 100% | 52% | 68% | 53% |
 
-图：`repro/results/policy_comparison.png`；表：`repro/results/policy_table.md`。
+图：`artifacts/results/policy_comparison.png`；表：`artifacts/results/policy_table.md`。
 
-**训练轨迹**（`repro/results/eval_tune1_400.json`、`eval_tune1_600.json`）：400 次迭代时 TGI 与 demo 基本持平
+**训练轨迹**（`artifacts/results/eval_tune1_400.json`、`eval_tune1_600.json`）：400 次迭代时 TGI 与 demo 基本持平
 （成功率 22.3% vs 22.1%、速度误差 0.301 vs 0.323 m/s、峰值脚力 1088 vs 1129 N），600 次之后转向保守解；
 最终检查点（1000 次）已完全保守化。也就是说，**在缩减规模下，TGI 的优化信号先维持性能、随后把策略推向
 安全但缓慢的局部最优**，而不是像论文那样在 40k 迭代里同时提升速度和成功率。
@@ -377,13 +377,13 @@ episode 缩短到 ~100 步。原因和修正在 §5.5 讨论。最终采用：`p
 论文的默认策略优化设置是为 **从零训练 + 8192 环境 + 40k 迭代** 设计的。把它直接用于 **64 环境、从 PPO 策略
 微调** 时我们观察到：
 
-- 第一次 run（`repro/logs/main`）从第 300 次迭代开始想象更新，想象回报 `J` 先升后剧烈波动，仿真采集速度误差
+- 第一次 run（`artifacts/logs/main`）从第 300 次迭代开始想象更新，想象回报 `J` 先升后剧烈波动，仿真采集速度误差
   从 0.27 升到 0.71 m/s，episode 长度从 ~270 步降到 ~100 步；
 - 策略梯度范数 15–27（裁剪到 1），评论家 loss 从 0.3 升到 1.2；
 - `pg_event` 截断只触发 ~0.2% 的想象步（论文的 sparse 地形上明显更高）。
 
 把策略步长降到 `3e-5`、Muon 倍数 1、去掉 likelihood-ratio 项（`lr_coef 0`）、horizon 12 后训练稳定
-（`repro/logs/tune1`）：想象存活 ~0.95、采集速度误差在 0.25–0.38 m/s 之间（900 次迭代后再次升到 0.64 m/s，
+（`artifacts/logs/tune1`）：想象存活 ~0.95、采集速度误差在 0.25–0.38 m/s 之间（900 次迭代后再次升到 0.64 m/s，
 对应 §5.4 的保守化），评论家 loss < 1.0。**结论**：TGI 的梯度截断/冲击惩罚机制在
 缩减规模下仍可运行，但论文级别的稳定性依赖于其训练规模；微调已收敛的策略需要小得多的策略步长。这一
 "负结果"本身对复现是有信息量的。
@@ -391,7 +391,7 @@ episode 缩短到 ~100 步。原因和修正在 §5.5 讨论。最终采用：`p
 ### 5.6 官方 Isaac Lab/Newton 栈上的缩减规模训练（新增，进行中）
 
 装好官方栈后按论文默认配方（仅改 `--num_envs 2048 --iterations 20000`）启动训练，
-`repro/results/official_training.png`（`repro/isaac/plot_official.py`，数据在 `tgi/logs/official/`）：
+`artifacts/results/official_training.png`（`tgi/scripts/plot_official.py`，数据在 `tgi/logs/official/`）：
 每 100 次迭代一条日志，checkpoint 每 2000 次。
 
 前 1000 次迭代（2026-12-11 12:13–15:25，4090，2048 env，VRAM 7.4 GB；20k 迭代耗时 3.19 h，平均 ~2.0 it/s）：
@@ -462,7 +462,7 @@ episode 缩短到 ~100 步。原因和修正在 §5.5 讨论。最终采用：`p
 | stairs:0.20 / 0.25 | 75% / 38% | 同左 | 0.22 / 0.35 |
 | pit:0.40 | 12% | 12% | 0.447 |
 
-结果：`repro/results/sim2sim_tgi_20k.json`。即官方训练出的 TGI 策略在 MuJoCo 里也能走（flat/fpmstones 100%、
+结果：`artifacts/results/sim2sim_tgi_20k.json`。即官方训练出的 TGI 策略在 MuJoCo 里也能走（flat/fpmstones 100%、
 sparse stones 88%），说明策略至少部分学到了与仿真器无关的步态；楼梯/pit:0.40 的差距是真实存在的域间隙。
 
 和 MuJoCo 替代后端的负结果不同，**官方栈上同样的 TGI 代码在 300 次想象更新后就开始明显改善**
@@ -513,16 +513,33 @@ sparse stones 88%），说明策略至少部分学到了与仿真器无关的步
 ## 8. 文件与复现命令
 
 ```
-repro/
-  mujoco_backend/terrain.py      # 2.5D 地形银行（与 heightmap 同源）
-  mujoco_backend/sim.py          # IsaacLocoSim 兼容的 MuJoCo 后端
+# 代码（tgi/）
+tgi/scripts/                     # 复现脚本 + 工具 + bash 启动命令（扁平，不嵌套）
   train_mujoco.py                # 用仓库 Trainer 训练（--init_ckpt demo 初始化）
   eval_mujoco.py                 # 策略评估（demo 或 TGI checkpoint）
   eval_world_model.py            # 世界模型多步预测 + 地形消融
-  plots.py                       # 曲线/表格
-  scripts/export_demo.py         # demo → ONNX/FPM/deploy.json
-  isaac/install_official.sh      # 官方 Isaac Sim 6.1 + Isaac Lab 3 + Newton 1.6.1 安装脚本
-  results/, logs/                # 结果与日志
+  collect_vla_data.py            # VLA 采集（官方策略 + 双 RGB 相机）
+  rollout_vla.py / eval_vla_offline.py / vla_infer_server.py
+                                 # 闭环 rollout / 离线评估 / 推理服务端
+  vla_common.py                  # VLA 共用模块（被入口脚本导入）
+  plots.py / summarize.py / npz_to_lerobot.py / ...  # 绘图/汇总/转换/对比/检查工具
+  run_all.sh / run_vla_pipeline.sh / install_official.sh  # bash 启动命令
+tgi/src/tgi/mujoco_backend/      # MuJoCo 后端（tgi 包子模块）
+  terrain.py                     # 2.5D 地形银行（与 heightmap 同源）
+  sim.py                         # IsaacLocoSim 兼容的 MuJoCo 后端
+
+# 文档（docs/）
+docs/reproduction.md             # 本文件（复现过程记录）
+docs/REPORT.md                   # 完整复现报告
+docs/VLA_DATA_REPORT.md          # VLA 数据报告
+
+# 产物（artifacts/，已 gitignore）
+artifacts/logs/                  # MuJoCo 训练记录（checkpoint / csv / stdout）
+artifacts/results/               # 结果（图、表、评测 json）
+artifacts/videos/                # 渲染视频
+artifacts/demo_export/           # 模型导出（onnx + deploy.json）
+artifacts/vla_data/              # 采集数据（npz + LeRobot v3）
+artifacts/vla_logs/              # VLA 训练记录（config + checkpoint）
 ```
 
 ```bash
@@ -531,29 +548,29 @@ pip install mujoco==3.3.7 warp-lang onnx onnxruntime mediapy trimesh
 pip install -e fpm --no-deps && pip install -e tgi --no-deps
 
 # 路径 A：导出 + sim2sim
-python repro/scripts/export_demo.py
-cd tgi && python scripts/sim2sim.py --export_dir ../repro/demo_export \
+python tgi/scripts/export_demo.py
+cd tgi && python scripts/sim2sim.py --export_dir ../artifacts/demo_export \
   --terrains flat stairs:0.20 stones:0.20 pit:0.30 fpmstones:0.6 --repeats 2 --workers 8
 
 # 路径 B：世界模型预训练（250 次，只训世界模型）
-python repro/train_mujoco.py --num_envs 64 --iterations 250 --wm_only_iters 250 \
+python tgi/scripts/train_mujoco.py --num_envs 64 --iterations 250 --wm_only_iters 250 \
   --wm_batches 4 --wm_batch 512 --wm_window 8 --horizon 12 --pi_batch 256 --utd 0.5 \
   --sgs_dirs 1 --sgs_spawns 1 --pushes 0 --phys_hz 250 --res 0.025 --hm_res 0.025 \
-  --compile 0 --amp none --log_dir repro/logs/main
+  --compile 0 --amp none --log_dir artifacts/logs/main
 
 # 微调（从第 250 次 checkpoint 续训 750 次想象更新；这是报告 §5.4 的 TGI 策略）
-python repro/train_mujoco.py --resume repro/logs/main/last.pt --num_envs 64 --iterations 1000 \
+python tgi/scripts/train_mujoco.py --resume artifacts/logs/main/last.pt --num_envs 64 --iterations 1000 \
   --wm_only_iters 0 --wm_batches 4 --wm_batch 512 --wm_window 8 --horizon 12 --pi_batch 256 \
   --utd 0.5 --action_noise 0.05 --sgs_dirs 1 --sgs_spawns 1 --pushes 0 --phys_hz 250 \
   --res 0.025 --hm_res 0.025 --pi_lr 3e-5 --pi_muon_mult 1 --pi_mult_decay 0 --lr_coef 0 \
-  --lr 1e-4 --compile 0 --amp none --log_dir repro/logs/tune1
+  --lr 1e-4 --compile 0 --amp none --log_dir artifacts/logs/tune1
 
 # 评估
-python repro/eval_world_model.py --ckpt repro/logs/tune1/last.pt --out repro/results/wm_eval_main.json
-python repro/eval_mujoco.py --demo --num_envs 32 --seconds 8 --episodes 2 --out repro/results/eval_demo_8s.json
-python repro/eval_mujoco.py --ckpt repro/logs/tune1/ckpt_001000.pt --num_envs 32 --seconds 8 --episodes 2 \
-  --out repro/results/eval_tune1_1000.json
-python repro/summarize.py demo=repro/results/eval_demo_8s.json TGI=repro/results/eval_tune1_1000.json \
-  no-cut=repro/results/eval_nocut_1000.json no-impact=repro/results/eval_noimpact_1000.json
-python repro/plots.py
+python tgi/scripts/eval_world_model.py --ckpt artifacts/logs/tune1/last.pt --out artifacts/results/wm_eval_main.json
+python tgi/scripts/eval_mujoco.py --demo --num_envs 32 --seconds 8 --episodes 2 --out artifacts/results/eval_demo_8s.json
+python tgi/scripts/eval_mujoco.py --ckpt artifacts/logs/tune1/ckpt_001000.pt --num_envs 32 --seconds 8 --episodes 2 \
+  --out artifacts/results/eval_tune1_1000.json
+python tgi/scripts/summarize.py demo=artifacts/results/eval_demo_8s.json TGI=artifacts/results/eval_tune1_1000.json \
+  no-cut=artifacts/results/eval_nocut_1000.json no-impact=artifacts/results/eval_noimpact_1000.json
+python tgi/scripts/plots.py
 ```

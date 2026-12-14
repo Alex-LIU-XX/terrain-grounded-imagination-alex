@@ -8,7 +8,7 @@ Modes:
   --montage            one clip that walks through all 13 terrain types
 
 Usage:
-  python repro/make_dataset_video.py --src repro/vla_data/main --out-dir repro/videos/dataset \
+  python tgi/scripts/make_dataset_video.py --src artifacts/vla_data/main --out-dir artifacts/videos/dataset \
       --episodes 4 --montage
 """
 

@@ -17,10 +17,10 @@ byte buffer + offset table (no pickle).  A ``index.jsonl`` line is appended per 
 
 Usage (headless, needs the Isaac Lab venv):
 
-  OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python repro/collect_vla_data.py \
+  OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python tgi/scripts/collect_vla_data.py \
       --headless --enable_cameras --device cuda:0 \
       --checkpoint tgi/logs/official/export_020000/model_20000.pt \
-      --num_envs 26 --num_steps 6000 --out repro/vla_data/runA
+      --num_envs 26 --num_steps 6000 --out artifacts/vla_data/runA
 """
 
 import argparse
@@ -37,7 +37,7 @@ parser.add_argument("--task", type=str, default="FPM-G1-Validate-Locomotion-v0")
 parser.add_argument("--checkpoint", type=str, required=True)
 parser.add_argument("--num_envs", type=int, default=26)
 parser.add_argument("--num_steps", type=int, default=1100)
-parser.add_argument("--out", type=str, default="repro/vla_data/run")
+parser.add_argument("--out", type=str, default="artifacts/vla_data/run")
 parser.add_argument("--episode_length_s", type=float, default=10.0)
 parser.add_argument("--ang_vel_range", type=float, default=0.0,
                     help="Half-range of the yaw-rate command sampled per episode (0 keeps the"
@@ -49,7 +49,7 @@ parser.add_argument("--max_episodes", type=int, default=100000)
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
 sys.argv = [sys.argv[0]] + hydra_args
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(_REPO_ROOT, "fpm", "scripts"))  # for `common.py`
 # Isaac Lab 3.0's launcher has no --enable_cameras flag; the camera app experience (which loads
 # omni.replicator.core) is selected only through this launcher keyword.

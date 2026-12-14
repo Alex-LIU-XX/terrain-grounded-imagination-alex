@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, "repro"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plots import read_csv  # noqa: E402
 
 
@@ -42,7 +42,7 @@ def main(log_dir=os.path.join(ROOT, "tgi", "logs", "official")):
     for a in ax.ravel():
         a.set_xlabel("iteration")
     plt.tight_layout()
-    out = os.path.join(ROOT, "repro", "results", "official_training.png")
+    out = os.path.join(ROOT, "artifacts", "results", "official_training.png")
     plt.savefig(out, dpi=120)
     print("wrote", out)
 

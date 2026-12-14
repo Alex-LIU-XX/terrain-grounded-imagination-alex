@@ -12,8 +12,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RES = os.path.join(ROOT, "repro", "results")
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+RES = os.path.join(ROOT, "artifacts", "results")
 FAMILIES = ("flat", "stairs", "stairs_inv", "stones", "gaps", "pit", "rough", "blocks")
 
 
@@ -147,18 +147,18 @@ def sim2sim_table(path: str):
 
 if __name__ == "__main__":
     os.makedirs(RES, exist_ok=True)
-    for log_dir, name in ((os.path.join(ROOT, "repro/logs/main"), "main"),
-                          (os.path.join(ROOT, "repro/logs/tune1"), "tune"),
-                          (os.path.join(ROOT, "repro/logs/ablate_nocut"), "nocut"),
-                          (os.path.join(ROOT, "repro/logs/ablate_noimpact"), "noimpact")):
+    for log_dir, name in ((os.path.join(ROOT, "artifacts/logs/main"), "main"),
+                          (os.path.join(ROOT, "artifacts/logs/tune1"), "tune"),
+                          (os.path.join(ROOT, "artifacts/logs/ablate_nocut"), "nocut"),
+                          (os.path.join(ROOT, "artifacts/logs/ablate_noimpact"), "noimpact")):
         if os.path.exists(os.path.join(log_dir, "train_log.csv")):
             plot_training(log_dir, os.path.join(RES, f"training_{name}.png"))
         for tag, f in (("main", "main.out"), ("tune", "tune1.out"), ("nocut", "ablate_nocut.out"),
                        ("noimpact", "ablate_noimpact.out")):
-            if tag == name and os.path.exists(os.path.join(ROOT, "repro", "logs", f)):
-                plot_extras(os.path.join(ROOT, "repro", "logs", f), os.path.join(RES, f"forces_{name}.png"))
+            if tag == name and os.path.exists(os.path.join(ROOT, "artifacts", "logs", f)):
+                plot_extras(os.path.join(ROOT, "artifacts", "logs", f), os.path.join(RES, f"forces_{name}.png"))
     for p, name in ((os.path.join(RES, "wm_eval_main.json"), "wm_eval"),
                     (os.path.join(RES, "wm_eval_250.json"), "wm_eval_250")):
         if os.path.exists(p):
             plot_wm_eval(p, os.path.join(RES, f"{name}.png"))
-    print(open(os.path.join(ROOT, "repro/results/tables.md"), "w").write("") if False else "")
+    print(open(os.path.join(ROOT, "artifacts/results/tables.md"), "w").write("") if False else "")

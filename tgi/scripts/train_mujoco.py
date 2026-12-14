@@ -4,7 +4,7 @@ Everything except the simulator is the repository's own training code: ``tgi.tra
 ``ImpulseWorldModel``, ``Policy``, ``Critic``, ``FootholdPredictor``, the terrain-grounded MDP/rewards/terminations and
 the imagination update with the gradient cut and impact penalty.
 
-    python repro/train_mujoco.py --iterations 3000 --num_envs 128 ... [backend args]
+    python tgi/scripts/train_mujoco.py --iterations 3000 --num_envs 128 ... [backend args]
 
 The backend adds ``--init_ckpt`` (initialise the policy/FPM from the released demo policy) and terrain/grid options
 that the original parser does not have.
@@ -18,10 +18,10 @@ import sys
 
 import torch
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, ROOT)
 
-from repro.mujoco_backend.sim import MujocoLocoSim  # noqa: E402
+from tgi.mujoco_backend.sim import MujocoLocoSim  # noqa: E402
 from tgi.training.config import parse_args  # noqa: E402
 
 DEFAULT_INIT = os.path.join(ROOT, "fpm", "demo", "model_10000.pt")
@@ -57,7 +57,7 @@ def init_from_demo(tr, policy_ckpt: str, fpm_ckpt: str):
     tr.fpm.norm.mean.copy_(fm.in_mean)
     tr.fpm.norm.var.copy_((fm.in_std**2 - tr.fpm.norm.eps**2).clamp_min(1e-8))
     tr.fpm.norm.count.fill_(tr.fpm.norm.max_count)
-    print(f"[repro] policy and FPM initialised from {policy_ckpt} and {fpm_ckpt}", flush=True)
+    print(f"[tgi-mujoco] policy and FPM initialised from {policy_ckpt} and {fpm_ckpt}", flush=True)
 
 
 def main():

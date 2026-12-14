@@ -1,7 +1,7 @@
 """Export the repository's released demo policy and FPM to the deployment layout (ONNX + deploy.json).
 
 This is the simulator-free part of ``tgi/scripts/export.py`` for an rsl-rl 3.x checkpoint (the demo in ``fpm/demo``).
-It writes ``repro/demo_export/exported/{policy.onnx, foot_model.onnx, deploy.json}``, which is exactly what
+It writes ``artifacts/demo_export/exported/{policy.onnx, foot_model.onnx, deploy.json}``, which is exactly what
 ``tgi/scripts/sim2sim.py`` and ``tgi/deploy/controller.py`` expect.
 """
 
@@ -35,7 +35,7 @@ def load_actor(path: str) -> torch.nn.Sequential:
 
 
 def main():
-    out = os.path.join(ROOT, "repro", "demo_export", "exported")
+    out = os.path.join(ROOT, "artifacts", "demo_export", "exported")
     os.makedirs(out, exist_ok=True)
     actor = load_actor(os.path.join(ROOT, "fpm", "demo", "model_10000.pt"))
     assert actor[0].in_features == POLICY_OBS_DIM, actor[0].in_features

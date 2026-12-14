@@ -1,14 +1,14 @@
 """Build a side-by-side comparison video: TGI teacher vs QwenGR00T vs pi0.5 closed-loop rollouts.
 
-Inputs are the mp4s written by ``repro/rollout_vla.py`` (same terrain, same command).  Shorter
+Inputs are the mp4s written by ``tgi/scripts/rollout_vla.py`` (same terrain, same command).  Shorter
 rollouts are padded by freezing their last frame, so all three lanes share one timeline, and the
 whole thing is slowed down so the ~1 s VLA rollouts are readable.
 
 Usage:
-  python repro/make_video_compare.py \
-      --clips repro/videos/teacher_stones.mp4:repro/videos/gr00t_stones.mp4:repro/videos/pi05_stones.mp4 \
+  python tgi/scripts/make_video_compare.py \
+      --clips artifacts/videos/teacher_stones.mp4:artifacts/videos/gr00t_stones.mp4:artifacts/videos/pi05_stones.mp4 \
       --labels TGI\ teacher:QwenGR00T:pi0.5 \
-      --out repro/videos/vla_closed_loop_compare.mp4 --slowdown 5
+      --out artifacts/videos/vla_closed_loop_compare.mp4 --slowdown 5
 """
 
 import argparse

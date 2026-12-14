@@ -3,7 +3,7 @@
 > 仓库：https://github.com/leggedrobotics/terrain-grounded-imagination
 > 论文：*Terrain-Grounded Imagination: A Recipe for Training Perceptive Legged Locomotion through a World Model*（arXiv:2611.41771）
 > 本报告记录 2026-12-11 在单张 RTX 4090（46 GB）上的完整复现过程、结果、消融与局限。
-> 报告目录：`repro/`；代码：`repro/mujoco_backend/`、`repro/*.py`、`repro/isaac/`；原始日志：`tgi/logs/`、`repro/logs/`。
+> 代码：`tgi/scripts/`（复现脚本/工具/bash 命令）、`tgi/src/tgi/mujoco_backend/`（MuJoCo 后端）；文档：`docs/`；产物：`artifacts/`；原始日志：`tgi/logs/`。
 
 ---
 
@@ -112,7 +112,7 @@ pip install $IDX "isaaclab==3.0.0"
 pip install $IDX newton==1.6.1 warp-lang==1.17.0
 ```
 
-脚本：`repro/isaac/install_official.sh`。
+脚本：`tgi/scripts/install_official.sh`。
 
 ### 2.3 关键坑
 
@@ -169,7 +169,7 @@ cd tgi && OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python scripts/train.py \
 
 - 总耗时 **3.19 h**（12:13–15:25），平均 ~2.0 it/s；
 - checkpoint：`tgi/logs/official/ckpt_{002000,…,020000}.pt`；
-- 曲线图：`repro/results/official_training.png`（`repro/isaac/plot_official.py`）。
+- 曲线图：`artifacts/results/official_training.png`（`tgi/scripts/plot_official.py`）。
 
 **观察**：世界模型在 200 次迭代内基本收敛（loss 0.876→0.1，8 步误差 1.7→0.16），之后主要由策略改变数据分布；
 策略在 300 次想象更新后开始明显改善：想象回报由负转正、想象存活到 0.98、仿真 episode 从 49 步涨到 ~974 步、
@@ -258,7 +258,7 @@ stepping_stones（12.4% 摔倒）、concentric_gaps（8.7%）、pyramid_stairs_i
 | stairs:0.25 | 37.5% | 37.5% | 0.349 |
 | pit:0.40 | 12.5% | 12.5% | 0.447 |
 
-结果：`repro/results/sim2sim_tgi_20k.json`。训练出的 TGI 策略在 Isaac→MuJoCo 下真实迁移：平地、fpmstones 全过，
+结果：`artifacts/results/sim2sim_tgi_20k.json`。训练出的 TGI 策略在 Isaac→MuJoCo 下真实迁移：平地、fpmstones 全过，
 sparse stones / pit 0.30 88%；楼梯和 0.40 m 深坑仍有域间隙。
 
 ---
@@ -266,7 +266,7 @@ sparse stones / pit 0.30 88%；楼梯和 0.40 m 深坑仍有域间隙。
 ## 6. 发布 demo 策略的 MuJoCo sim2sim 基线（路径 A）
 
 把 `fpm/demo/model_10000.pt`（rsl-rl actor）+ `foot_model_10002.pt`（TorchScript FPM）导出成仓库
-`deploy/controller.py` 需要的 ONNX + deploy.json（`repro/scripts/export_demo.py`），跑完整 26 课程 × 2：
+`deploy/controller.py` 需要的 ONNX + deploy.json（`tgi/scripts/export_demo.py`），跑完整 26 课程 × 2：
 
 | 课程 | 存活 | 通过 | 速度误差 |
 |---|---|---|---|
@@ -283,20 +283,20 @@ sparse stones / pit 0.30 88%；楼梯和 0.40 m 深坑仍有域间隙。
 | noise:0.15 / 0.20 | 56 / 88% | 56 / 75% | 0.19–0.21 |
 
 这与论文立场一致：该 demo 是 PPO/FPM 基线，在连续地形上可靠，在 sparse stepping stones 最难档和 0.4 m 深坑上失败。
-结果：`repro/results/sim2sim_full.json`。
+结果：`artifacts/results/sim2sim_full.json`。
 
 ---
 
 ## 7. MuJoCo 替代后端的缩减复现与消融（路径 B）
 
 官方栈装好之前，为了能训练，写了一个与 `IsaacLocoSim` 同接口的 MuJoCo 后端
-（`repro/mujoco_backend/`）：自建 2.5D 地形银行（8 类 × 4 难度，2.5 cm 高度图，**同一张高度图同时用作 MuJoCo
+（`tgi/src/tgi/mujoco_backend/`）：自建 2.5D 地形银行（8 类 × 4 难度，2.5 cm 高度图，**同一张高度图同时用作 MuJoCo
 heightfield 和可微 `HeightMap`**），G1 + PD + 执行延迟 + 编码器偏置 + SGS 课程 + lava/termination；
 仓库的 `Trainer`、世界模型、想象更新、梯度截断、冲击惩罚、FPM、MDP 全部原样复用。
 
 ### 7.1 世界模型与地形消融
 
-用 24 个环境采集 100 步未见转场，从随机起点自回归 16 步（`repro/eval_world_model.py`）：
+用 24 个环境采集 100 步未见转场，从随机起点自回归 16 步（`tgi/scripts/eval_world_model.py`）：
 
 | 预测步 | 位置误差 (m) | 姿态 (rad) | 接触准确率 | 力误差 (N) |
 |---|---|---|---|---|
@@ -311,7 +311,7 @@ heightfield 和可微 `HeightMap`**），G1 + PD + 执行延迟 + 编码器偏�
 | 13 | 0.060 | 0.038 | 0.48 | 171 |
 
 **核心证据**：把地形特征置零后，13 步位置误差 ×12、接触准确率 100%→48%、力误差 44→171 N。世界模型确实通过
-可微地形查表读取地形，而不是靠本体动力学外推。图：`repro/results/wm_eval.png`。
+可微地形查表读取地形，而不是靠本体动力学外推。图：`artifacts/results/wm_eval.png`。
 
 ### 7.2 策略微调与消融（负结果）
 
@@ -334,7 +334,7 @@ heightfield 和可微 `HeightMap`**），G1 + PD + 执行延迟 + 编码器偏�
 - 这与官方栈上的结果形成对照：**官方栈上同一套代码在 300 次想象更新后就开始明显改善**，说明保守解主要是
   替代仿真器/规模/初始化造成的。
 
-图：`repro/results/policy_comparison.png`；训练曲线：`repro/results/training_*.png`。
+图：`artifacts/results/policy_comparison.png`；训练曲线：`artifacts/results/training_*.png`。
 
 ---
 
@@ -355,26 +355,25 @@ heightfield 和可微 `HeightMap`**），G1 + PD + 执行延迟 + 编码器偏�
 ## 9. 文件清单与复现命令
 
 ```
-repro/
-  REPORT.md                      # 本报告
-  README.md                      # 复现过程记录（含安装踩坑、消融、结果）
-  mujoco_backend/terrain.py      # 2.5D 地形银行（与 heightmap 同源）
-  mujoco_backend/sim.py          # IsaacLocoSim 兼容的 MuJoCo 后端
+tgi/scripts/                     # 复现脚本 + 工具 + bash 命令（扁平）
   train_mujoco.py                # 用仓库 Trainer 训练（demo 初始化）
   eval_mujoco.py                 # 策略评估（demo 或 TGI checkpoint）
   eval_world_model.py            # 世界模型多步预测 + 地形消融
   plots.py / summarize.py        # 曲线/表格
-  scripts/export_demo.py         # demo → ONNX/FPM/deploy.json
-  scripts/run_all.sh             # 路径 A/B 一键复现
-  isaac/install_official.sh      # 官方 Isaac Sim 6.1 + Isaac Lab 3 + Newton 1.6.1 安装
-  isaac/plot_official.py         # 官方训练曲线
-  results/                       # JSON / PNG / 表格
+  export_demo.py                 # demo → ONNX/FPM/deploy.json
+  run_all.sh                     # 路径 A/B 一键复现
+  install_official.sh            # 官方 Isaac Sim 6.1 + Isaac Lab 3 + Newton 1.6.1 安装
+  plot_official.py               # 官方训练曲线
+tgi/src/tgi/mujoco_backend/      # MuJoCo 后端（terrain.py / sim.py）
+docs/REPORT.md                   # 本报告
+docs/reproduction.md             # 复现过程记录（含安装踩坑、消融、结果）
+artifacts/results/               # JSON / PNG / 表格
 tgi/logs/official/               # 官方 20k run 的日志、checkpoint、export
 ```
 
 ```bash
 # 官方栈安装
-bash repro/isaac/install_official.sh /root/isaac_l
+bash tgi/scripts/install_official.sh /root/isaac_l
 
 # 官方训练（2048 env × 20k iter）
 cd tgi && OMNI_KIT_ACCEPT_EULA=YES /root/isaac_l/bin/python scripts/train.py \
@@ -395,13 +394,13 @@ cd ../tgi && python scripts/sim2sim.py --export_dir logs/official/export_020000 
   --terrains flat stairs:0.20 fpmstones:0.6 pit:0.30 --repeats 2 --workers 10
 
 # 路径 A：发布 demo
-python repro/scripts/export_demo.py
-cd tgi && python scripts/sim2sim.py --export_dir ../repro/demo_export --terrains flat stairs:0.20 --repeats 2
+python tgi/scripts/export_demo.py
+cd tgi && python scripts/sim2sim.py --export_dir ../artifacts/demo_export --terrains flat stairs:0.20 --repeats 2
 
 # 路径 B：MuJoCo 后端
-python repro/train_mujoco.py --num_envs 64 --iterations 250 --wm_only_iters 250 ...
-python repro/eval_world_model.py --ckpt repro/logs/main/last.pt --out repro/results/wm_eval_main.json
-python repro/plots.py
+python tgi/scripts/train_mujoco.py --num_envs 64 --iterations 250 --wm_only_iters 250 ...
+python tgi/scripts/eval_world_model.py --ckpt artifacts/logs/main/last.pt --out artifacts/results/wm_eval_main.json
+python tgi/scripts/plots.py
 ```
 
 ---

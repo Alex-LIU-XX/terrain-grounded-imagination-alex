@@ -1,6 +1,6 @@
 """Plot the pi0.5 training curve from a StarVLA training log.
 
-Usage: python repro/plot_vla_training.py --log /tmp/train_5k.log --out repro/results/vla_training.png
+Usage: python tgi/scripts/plot_vla_training.py --log /tmp/train_5k.log --out artifacts/results/vla_training.png
 """
 
 import argparse
